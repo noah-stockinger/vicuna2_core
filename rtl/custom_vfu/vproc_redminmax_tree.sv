@@ -35,8 +35,8 @@ module vproc_redminmax_tree #(
             level[0][i] = elem_i[i];
         end
         for (int l = 0; l < LEVELS; l++) begin
-            for (int n = 0; n < (N >> (l+1)); n++) begin
-                level[l+1][n] = minmax(level[l][2*n], level[l][2*n+1]);
+            for (int n = 0; n < (N >> (l+1)); n++) begin // number of comparisons per level
+                level[l+1][n] = minmax(level[l][2*n], level[l][2*n+1]); //compare neighbours
             end
         end
     end
@@ -46,4 +46,4 @@ module vproc_redminmax_tree #(
     initial begin
         assert (2**LEVELS == N) else $fatal(1, "N must be a power of two");
     end
-endmodule;
+endmodule
