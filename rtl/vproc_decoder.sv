@@ -48,6 +48,9 @@ module vproc_decoder #(
     import vproc_pkg::*;
     import fpnew_pkg::*;
 
+    // unit handling vredmax/vredmaxu/vredmin/vredminu: UNIT_ELEM or UNIT_CUSTOM
+    localparam op_unit REDMINMAX_UNIT = UNIT_CUSTOM;
+
     logic [4:0] instr_vs1;
     logic [4:0] instr_vs2;
     logic [4:0] instr_vd;
@@ -2228,25 +2231,25 @@ module vproc_decoder #(
                             mode_o.elem.masked = instr_masked;
                         end
                         {6'b000100, 3'b010}: begin  // vredminu VV
-                            unit_o             = UNIT_ELEM;
+                            unit_o             = REDMINMAX_UNIT;
                             mode_o.elem.op     = ELEM_VREDMINU;
                             mode_o.elem.xreg   = 1'b0;
                             mode_o.elem.masked = instr_masked;
                         end
                         {6'b000101, 3'b010}: begin  // vredmin VV
-                            unit_o             = UNIT_ELEM;
+                            unit_o             = REDMINMAX_UNIT;
                             mode_o.elem.op     = ELEM_VREDMIN;
                             mode_o.elem.xreg   = 1'b0;
                             mode_o.elem.masked = instr_masked;
                         end
                         {6'b000110, 3'b010}: begin  // vredmaxu VV
-                            unit_o             = UNIT_ELEM;
+                            unit_o             = REDMINMAX_UNIT;
                             mode_o.elem.op     = ELEM_VREDMAXU;
                             mode_o.elem.xreg   = 1'b0;
                             mode_o.elem.masked = instr_masked;
                         end
                         {6'b000111, 3'b010}: begin  // vredmax VV
-                            unit_o             = UNIT_ELEM;
+                            unit_o             = REDMINMAX_UNIT;
                             mode_o.elem.op     = ELEM_VREDMAX;
                             mode_o.elem.xreg   = 1'b0;
                             mode_o.elem.masked = instr_masked;
@@ -2785,6 +2788,12 @@ module vproc_decoder #(
                 vd_invalid  = 1'b0;
             end
 
+        end
+
+        // vs1 and vd are single vregs here, else the reduction is illegal for LMUL > 1
+        if (unit_o == UNIT_CUSTOM) begin
+            vs1_invalid = 1'b0;
+            vd_invalid  = 1'b0;
         end
 
         // register addresses are always valid if it is not a vector register:

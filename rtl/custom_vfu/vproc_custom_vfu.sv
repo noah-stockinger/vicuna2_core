@@ -1,3 +1,5 @@
+// dummy ops 0x7F/0x5F, plus the min/max reductions routed here by REDMINMAX_UNIT (not implemented yet)
+
 module vproc_custom_vfu #(
         parameter int unsigned          OP_W             = 64,
         parameter bit                   BUF_OPERANDS     = 1'b1, // insert pipeline stage after operand extraction
@@ -25,6 +27,8 @@ module vproc_custom_vfu #(
         output logic [OP_W  -1:0]       pipe_out_res_o,
         output logic [OP_W/8-1:0]       pipe_out_mask_o
     ); /*verilator public_module*/
+
+    import vproc_pkg::*;
 
         /*Current Vicuna pipeline expects at least one pipeline stage inside the functional unit (at least one cycle latency)*/
         localparam PIPELINE_STAGES = 1;
@@ -55,6 +59,15 @@ module vproc_custom_vfu #(
             pipe_out_res_o =   32'h55555555;
         end
         pipe_out_mask_o = '1; //Mask
+
+        //empty for now so the dummy result above stands; not unique, mode is a union
+        case (ctrl[0].mode.elem.op)
+            ELEM_VREDMAX:  ; //TODO: signed max, seeded from vs1[0]
+            ELEM_VREDMAXU: ; //TODO: unsigned max
+            ELEM_VREDMIN:  ; //TODO: signed min
+            ELEM_VREDMINU: ; //TODO: unsigned min
+            default: ;       //0x7F/0x5F
+        endcase
 
     end
  
