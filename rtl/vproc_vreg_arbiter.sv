@@ -83,7 +83,8 @@ module vproc_vreg_arbiter
         for (genvar i = 0; i < ID_W**2; i++) begin  //This condition is fine when ID_W is manually set, not inferred?
             always_comb begin
             if ((i == set_id_i) & set_i) begin //Setting a new value takes precedence for a cell.
-                state_d[i] = clear_i ? outstanding_q - 1 : outstanding_q; //if also clearing a cell this cycle, set to outstanding - 1
+                // Fix suggested by Claude Opus 5.5: subtract completed_q here too, otherwise two IDs can get the same age
+                state_d[i] = clear_i ? outstanding_q - 1 - completed_q : outstanding_q; //if also clearing a cell this cycle, shift like the other entries: outstanding - 1 - completed
             end else if (clear_i) begin
                 state_d[i] = state_q[i] - completed_q - 1;
             end else begin
